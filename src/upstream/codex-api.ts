@@ -79,6 +79,8 @@ function buildHeaders(
 export function normalizeCodexResponsesBody(body: any): any {
   if (!body || typeof body !== "object") return body;
   const next: any = { ...body };
+  // Codex rejects the sampling temperature accepted by OpenAI API clients.
+  delete next.temperature;
   if (next.stream === undefined) next.stream = true;
   if (next.store === undefined) next.store = false;
   if (next.instructions === undefined) next.instructions = "";

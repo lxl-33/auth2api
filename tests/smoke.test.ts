@@ -1840,6 +1840,7 @@ test("codex /v1/responses sanitises body, forces upstream stream:true, and aggre
       input: [
         { role: "user", content: [{ type: "input_text", text: "ping" }] },
       ],
+      temperature: 0.7,
       max_output_tokens: 64,
       parallel_tool_calls: false,
       stream: false,
@@ -1849,6 +1850,7 @@ test("codex /v1/responses sanitises body, forces upstream stream:true, and aggre
   assert.equal(receivedUpstreamBody.model, "gpt-6.2-sol");
   assert.equal(receivedUpstreamBody.stream, true);
   assert.equal(receivedUpstreamBody.max_output_tokens, undefined);
+  assert.equal(receivedUpstreamBody.temperature, undefined);
   assert.equal(receivedUpstreamBody.parallel_tool_calls, undefined);
   // The handler emits the completed response verbatim — id/status/usage all
   // come straight from the upstream's response.completed event.
