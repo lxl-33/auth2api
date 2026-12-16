@@ -48,7 +48,11 @@ export function buildCodexProvider(authDir: string): Provider {
       );
       return { ...token, provider: "codex" };
     },
-    listModels: () => listCodexModels(manager),
+    listModels: (config) =>
+      listCodexModels(
+        manager,
+        config?.cloaking.codex?.["cli-version"] || undefined,
+      ),
     callMessages: (opts: UpstreamCallContext) =>
       callCodexResponses({
         body: opts.body,

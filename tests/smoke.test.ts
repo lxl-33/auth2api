@@ -1836,7 +1836,7 @@ test("codex /v1/responses sanitises body, forces upstream stream:true, and aggre
     path: "/v1/responses",
     headers: { Authorization: "Bearer test-key" },
     body: {
-      model: "gpt-5.5",
+      model: "gpt-6.2-sol",
       input: [
         { role: "user", content: [{ type: "input_text", text: "ping" }] },
       ],
@@ -1846,6 +1846,7 @@ test("codex /v1/responses sanitises body, forces upstream stream:true, and aggre
     },
   });
   assert.equal(jsonResp.status, 200);
+  assert.equal(receivedUpstreamBody.model, "gpt-6.2-sol");
   assert.equal(receivedUpstreamBody.stream, true);
   assert.equal(receivedUpstreamBody.max_output_tokens, undefined);
   assert.equal(receivedUpstreamBody.parallel_tool_calls, undefined);
@@ -1862,7 +1863,7 @@ test("codex /v1/responses sanitises body, forces upstream stream:true, and aggre
     path: "/v1/responses",
     headers: { Authorization: "Bearer test-key" },
     body: {
-      model: "gpt-5.5",
+      model: "gpt-6.3-astra",
       input: [
         { role: "user", content: [{ type: "input_text", text: "ping" }] },
       ],
@@ -1871,6 +1872,7 @@ test("codex /v1/responses sanitises body, forces upstream stream:true, and aggre
     },
   });
   assert.equal(streamResp.status, 200);
+  assert.equal(receivedUpstreamBody.model, "gpt-6.3-astra");
   // Sanitisation applies to the streaming path too.
   assert.equal(receivedUpstreamBody.max_output_tokens, undefined);
   assert.equal(receivedUpstreamBody.stream, true);

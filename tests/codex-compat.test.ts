@@ -11,6 +11,8 @@ import { DEFAULT_CODEX_CLI_VERSION } from "../src/upstream/codex-version";
 test("GPT-6 routes to Codex without capturing legacy GPT or Claude models", () => {
   const r = buildRegistry("/tmp/auth2api-compat-no-accounts");
   for (const m of [
+    "gpt-6.3-astra",
+    "gpt-6.2-sol",
     "gpt-6-sol",
     "gpt-6.1-sol",
     "gpt-6-astra",
@@ -33,7 +35,6 @@ test("Codex headers use current shared version and preserve explicit override", 
     assert.equal(h.version, version || DEFAULT_CODEX_CLI_VERSION);
     assert.ok(h["User-Agent"].includes(h.version));
   }
-  assert.equal(DEFAULT_CODEX_CLI_VERSION, "0.167.0");
 });
 
 test("model discovery sends a semantic client version and uses live results", async () => {
@@ -45,12 +46,17 @@ test("model discovery sends a semantic client version and uses live results", as
     const u = new URL(String(input));
     assert.equal(
       u.searchParams.get("client_version"),
-      DEFAULT_CODEX_CLI_VERSION,
+      calls === 1 ? DEFAULT_CODEX_CLI_VERSION : "0.177.5",
     );
     assert.match(u.searchParams.get("client_version")!, /^\d+\.\d+\.\d+$/);
-    return new Response(JSON.stringify({ models: [{ slug: "gpt-6-sol" }] }), {
-      status: 200,
-    });
+    return new Response(
+      JSON.stringify({
+        models: [{ slug: "gpt-6.2-sol" }, { slug: "gpt-6.3-astra" }],
+      }),
+      {
+        status: 200,
+      },
+    );
   }) as typeof fetch;
   try {
     const manager = {
@@ -59,10 +65,13 @@ test("model discovery sends a semantic client version and uses live results", as
       }),
     } as any;
     assert.deepEqual(await listCodexModels(manager), [
-      { id: "gpt-6-sol", owned_by: "openai" },
+      { id: "gpt-6.2-sol", owned_by: "openai" },
+      { id: "gpt-6.3-astra", owned_by: "openai" },
     ]);
     await listCodexModels(manager);
     assert.equal(calls, 1);
+    await listCodexModels(manager, "0.177.5");
+    assert.equal(calls, 2);
   } finally {
     globalThis.fetch = original;
     __resetCodexModelsCache();
